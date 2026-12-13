@@ -35,6 +35,40 @@ page 50102 "Leave Request Card"
     {
         area(Processing)
         {
+            action(ApproveRequest)
+            {
+                Caption = 'Approve';
+                ApplicationArea = All;
+                Enabled = Rec.Status = "Leave Request Status"::Pending;
+                ToolTip = 'Approve this pending leave request.';
+
+                trigger OnAction()
+                var
+                    LeaveRequestManagement: Codeunit "Leave Request Management";
+                begin
+                    if not Confirm('Approve this leave request?', false) then
+                        exit;
+                    LeaveRequestManagement.Approve(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(RejectRequest)
+            {
+                Caption = 'Reject';
+                ApplicationArea = All;
+                Enabled = Rec.Status = "Leave Request Status"::Pending;
+                ToolTip = 'Reject this pending leave request.';
+
+                trigger OnAction()
+                var
+                    LeaveRequestManagement: Codeunit "Leave Request Management";
+                begin
+                    if not Confirm('Reject this leave request?', false) then
+                        exit;
+                    LeaveRequestManagement.Reject(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
             action(SubmitForApproval)
             {
                 Caption = 'Submit for Approval';
@@ -59,3 +93,4 @@ page 50102 "Leave Request Card"
     var
         SubmittedMsg: Label 'The request is now Pending Approval. Notifications will be added when the Power Automate flow is connected.';
 }
+

@@ -36,7 +36,7 @@ Power Apps and Power Automate access and local ERP connectivity still need to be
 - [ ] Verify course acceptance and Power Platform access
 - [x] Configure AL development tools
 - [x] Build and publish the request table, status enum, list and card pages
-- [ ] Verify submission validation in the sandbox
+- [x] Verify successful submission to Pending Approval in the sandbox
 - [ ] Add approval decisions, role enforcement, API and report
 - [ ] Build Power Apps and flows
 - [ ] Document and demonstrate the complete process
@@ -50,7 +50,7 @@ Power Apps and Power Automate access and local ERP connectivity still need to be
 6. Enter local demo credentials only when VS Code requests them.
 
 ## Current implementation
-The extension includes the request table, status enum, list and card pages, and a submission codeunit. Submission checks required fields and dates before changing a draft to Pending Approval. Submitted requests cannot be edited through the card or deleted through normal table operations. It does not send email or enforce per-user access yet. Power Apps, Power Automate, the API, permission sets and the report remain planned work.
+The extension includes the request table, status enum, list and card pages, and a submission codeunit. Submission checks required fields and dates before changing a draft to Pending Approval. Submitted requests cannot be edited through the card or deleted through normal table operations. Approve and Reject actions are available for pending requests, with confirmation and a server-side status check. Manager-only authorization is not implemented yet; these actions are currently for administrator-led sandbox testing. It does not send email or enforce per-user access yet. Power Apps, Power Automate, the API, permission sets and the report remain planned work.
 
 ## Validation
 The initial table, enum and pages compiled and were published successfully. Two demo requests were created through the web client. Submission was added afterwards and still needs a documented end-to-end check.
@@ -58,3 +58,4 @@ The initial table, enum and pages compiled and were published successfully. Two 
 ## References
 - Microsoft Business Central container setup: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started-container-sandbox
 - Microsoft AL development documentation: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-dev-overview
+

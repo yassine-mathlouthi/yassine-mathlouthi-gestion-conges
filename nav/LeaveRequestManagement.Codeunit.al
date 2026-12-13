@@ -17,4 +17,23 @@ codeunit 50101 "Leave Request Management"
         LeaveRequest.Status := "Leave Request Status"::Pending;
         LeaveRequest.Modify(true);
     end;
+    procedure Approve(var LeaveRequest: Record "Leave Request")
+    begin
+        SetDecision(LeaveRequest, "Leave Request Status"::Approved);
+    end;
+
+    procedure Reject(var LeaveRequest: Record "Leave Request")
+    begin
+        SetDecision(LeaveRequest, "Leave Request Status"::Rejected);
+    end;
+
+    local procedure SetDecision(var LeaveRequest: Record "Leave Request"; NewStatus: Enum "Leave Request Status")
+    begin
+        LeaveRequest.LockTable();
+        LeaveRequest.Get(LeaveRequest."Entry No.");
+        LeaveRequest.TestField(Status, "Leave Request Status"::Pending);
+        LeaveRequest.Status := NewStatus;
+        LeaveRequest.Modify(true);
+    end;
 }
+
