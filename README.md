@@ -58,4 +58,3 @@ The initial table, enum and pages compiled and were published successfully. Two 
 ## References
 - Microsoft Business Central container setup: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started-container-sandbox
 - Microsoft AL development documentation: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-dev-overview
-

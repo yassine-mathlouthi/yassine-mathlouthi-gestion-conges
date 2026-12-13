@@ -93,4 +93,3 @@ page 50102 "Leave Request Card"
     var
         SubmittedMsg: Label 'The request is now Pending Approval. Notifications will be added when the Power Automate flow is connected.';
 }
-

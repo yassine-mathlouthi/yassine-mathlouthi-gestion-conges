@@ -36,4 +36,3 @@ codeunit 50101 "Leave Request Management"
         LeaveRequest.Modify(true);
     end;
 }
-
