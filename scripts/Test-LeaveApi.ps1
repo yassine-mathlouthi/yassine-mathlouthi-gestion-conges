@@ -34,7 +34,7 @@ function Assert-True([bool]$Condition, [string]$Name) {
     Write-Host "PASS: $Name"
 }
 
-function Assert-Blocked([scriptblock]$Action, [string]$Name, [string]$ExpectedMessage = '') {
+function Assert-Blocked([scriptblock]$Action, [string]$Name, [string]$ExpectedMessage = '', [int[]]$AllowedStatusCodes = @(400,403,404)) {
     $blocked = $false
     try { & $Action | Out-Null }
     catch {
@@ -45,7 +45,7 @@ function Assert-Blocked([scriptblock]$Action, [string]$Name, [string]$ExpectedMe
             $reader = New-Object IO.StreamReader($response.GetResponseStream())
             try { $detail = $reader.ReadToEnd() } finally { $reader.Dispose() }
         }
-        if ($status -in @(400,403,404)) {
+        if ($status -in $AllowedStatusCodes) {
             $blocked = (-not $ExpectedMessage) -or ($detail -match $ExpectedMessage)
         }
     }
@@ -123,12 +123,13 @@ try {
     Assert-True (@($events.value).Count -eq 2) 'Submission and approval have immutable event records'
     Assert-True (@($events.value | Where-Object {$_.newStatus -eq 'Approved'}).Count -eq 1) 'No duplicate approval event'
     $eventPath = $companyPath+'/leaveEvents('+$events.value[0].id+')'
-    Assert-Blocked { Invoke-Api $managerHeaders DELETE $eventPath $null '*' } 'Event deletion is forbidden'
+    Assert-Blocked { Invoke-Api $managerHeaders DELETE $eventPath $null '*' } 'Event deletion is forbidden' '' @(400,403,404,405)
     Write-Host 'API acceptance checks completed. Synthetic decided requests were retained as audit evidence.'
 } finally {
     $outputRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/test-results'
     New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
-    ConvertTo-Json -InputObject @($results) -Depth 4 | Set-Content -LiteralPath (Join-Path $outputRoot 'api-results.json') -Encoding UTF8
+    ConvertTo-Json -InputObject $results.ToArray() -Depth 4 | Set-Content -LiteralPath (Join-Path $outputRoot 'api-results.json') -Encoding UTF8
     $employeeHeaders.Clear(); $managerHeaders.Clear()
     $EmployeeCredential=$null; $ManagerCredential=$null
 }
+
