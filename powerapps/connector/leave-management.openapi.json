@@ -1,0 +1,753 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Leave Management",
+    "description": "Role-aware Business Central leave management API. Import as a custom connector; configure the on-premises gateway and per-user credentials before use.",
+    "version": "1.1.0"
+  },
+  "host": "bcdev:7048",
+  "basePath": "/BC/api/yassinemathlouthi/leaveManagement/v1.0",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "basicAuth": {
+      "type": "basic"
+    }
+  },
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "parameters": {
+    "companyId": {
+      "name": "companyId",
+      "in": "path",
+      "required": true,
+      "type": "string",
+      "format": "uuid",
+      "description": "Business Central company GUID, discovered using ListCompanies."
+    },
+    "id": {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "string",
+      "format": "uuid",
+      "description": "Record SystemId GUID, not its integer entry number."
+    },
+    "tenant": {
+      "name": "tenant",
+      "in": "query",
+      "type": "string",
+      "default": "default",
+      "x-ms-visibility": "advanced"
+    },
+    "filter": {
+      "name": "$filter",
+      "in": "query",
+      "type": "string",
+      "description": "Server-side OData filter; ownership restrictions still apply."
+    },
+    "top": {
+      "name": "$top",
+      "in": "query",
+      "type": "integer",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "skip": {
+      "name": "$skip",
+      "in": "query",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0
+    },
+    "order": {
+      "name": "$orderby",
+      "in": "query",
+      "type": "string",
+      "default": "entryNumber desc"
+    },
+    "etag": {
+      "name": "If-Match",
+      "in": "header",
+      "required": true,
+      "type": "string",
+      "description": "Use @odata.etag from the latest GET; do not use a wildcard."
+    }
+  },
+  "definitions": {
+    "LeaveRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "entryNumber": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "employeeName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "employeeEmail": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "managerEmail": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "readOnly": true
+        },
+        "decisionComment": {
+          "type": "string",
+          "readOnly": true
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "decidedBy": {
+          "type": "string",
+          "readOnly": true
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "ownerId": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "modifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "@odata.etag": {
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "LeaveRequestInput": {
+      "type": "object",
+      "properties": {
+        "employeeName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "employeeEmail": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "managerEmail": {
+          "type": "string",
+          "maxLength": 100
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "required": [
+        "comment"
+      ],
+      "properties": {
+        "comment": {
+          "type": "string",
+          "maxLength": 250
+        }
+      }
+    },
+    "Identity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Company": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    },
+    "LeaveEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entryNumber": {
+          "type": "integer"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "requestNumber": {
+          "type": "integer"
+        },
+        "ownerId": {
+          "type": "string"
+        },
+        "previousStatus": {
+          "type": "string"
+        },
+        "newStatus": {
+          "type": "string"
+        },
+        "performedAt": {
+          "type": "string"
+        },
+        "performedBy": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "employeeEmail": {
+          "type": "string"
+        },
+        "managerEmail": {
+          "type": "string"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "LeaveRequestCollection": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LeaveRequest"
+          }
+        },
+        "@odata.nextLink": {
+          "type": "string"
+        }
+      }
+    },
+    "IdentityCollection": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Identity"
+          }
+        },
+        "@odata.nextLink": {
+          "type": "string"
+        }
+      }
+    },
+    "CompanyCollection": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Company"
+          }
+        },
+        "@odata.nextLink": {
+          "type": "string"
+        }
+      }
+    },
+    "LeaveEventCollection": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LeaveEvent"
+          }
+        },
+        "@odata.nextLink": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "paths": {
+    "/companies": {
+      "get": {
+        "operationId": "ListCompanies",
+        "summary": "List accessible companies",
+        "parameters": [
+          {
+            "$ref": "#/parameters/tenant"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/CompanyCollection"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests": {
+      "get": {
+        "operationId": "ListRequests",
+        "summary": "List requests visible to the connected user",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/top"
+          },
+          {
+            "$ref": "#/parameters/skip"
+          },
+          {
+            "$ref": "#/parameters/order"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LeaveRequestCollection"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateRequest",
+        "summary": "Create a draft owned by the connected user",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LeaveRequestInput"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LeaveRequest"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests({id})": {
+      "get": {
+        "operationId": "GetRequest",
+        "summary": "Read one visible request",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LeaveRequest"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "UpdateRequest",
+        "summary": "Update an editable draft",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "$ref": "#/parameters/etag"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LeaveRequestInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LeaveRequest"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteRequest",
+        "summary": "Delete an accessible draft",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "$ref": "#/parameters/etag"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests({id})/Microsoft.NAV.submit": {
+      "post": {
+        "operationId": "SubmitRequest",
+        "summary": "Submit a request through validated workflow",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests({id})/Microsoft.NAV.approve": {
+      "post": {
+        "operationId": "ApproveRequest",
+        "summary": "Approve a request through validated workflow",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Decision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests({id})/Microsoft.NAV.reject": {
+      "post": {
+        "operationId": "RejectRequest",
+        "summary": "Reject a request through validated workflow",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Decision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveRequests({id})/Microsoft.NAV.cancel": {
+      "post": {
+        "operationId": "CancelRequest",
+        "summary": "Cancel a request through validated workflow",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/id"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveIdentities": {
+      "get": {
+        "operationId": "GetIdentity",
+        "summary": "Read the connected user role",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/IdentityCollection"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/companies({companyId})/leaveEvents": {
+      "get": {
+        "operationId": "ListEvents",
+        "summary": "Read workflow events visible to the connected user",
+        "parameters": [
+          {
+            "$ref": "#/parameters/companyId"
+          },
+          {
+            "$ref": "#/parameters/tenant"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/top"
+          },
+          {
+            "$ref": "#/parameters/skip"
+          },
+          {
+            "$ref": "#/parameters/order"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LeaveEventCollection"
+            }
+          },
+          "default": {
+            "description": "Business Central error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
