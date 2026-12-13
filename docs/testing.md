@@ -31,6 +31,11 @@ Run the local scripts in [installation](installation.md) first. Do not record a 
 | FLOW-03 | Manager | Age pending request/reminder | Daily reminder deduplicated by request/date | Requires configured flow |
 | FLOW-04 | Maker | Connector/gateway failure | Catch scope logs failure and notifies configured owner | Requires configured flow |
 
+## First sandbox run and harness correction
+
+Both the main extension and the test app published successfully. The first run exposed an expected-error fixture rollback in `EmployeeCannotApproveOwnRequest`. The runner also counted the codeunit aggregate callback as a second test and displayed a stale expected-error message.
+
+The corrected tests use AutoCommit only where a fixture must survive AssertError, while requiring Function isolation so the whole test is still rolled back at completion. The runner counts actual test functions, clears expected errors and refuses a success result unless all 12 functions executed. The revised extension/test packages compile. A sandbox rerun is still required; no passing result is claimed yet.
 ## Recording results
 
 Capture the request reference, actor, expected result, actual result, date and a screenshot or test log. Redact passwords, web-service keys and account identifiers from evidence. Do not commit generated logs containing private environment details. Add selected redacted evidence to docs only after review.
