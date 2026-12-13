@@ -18,7 +18,7 @@ Assign the demo employee the base `D365 BASIC` permission set plus `LEAVE EMPLOY
 - Managers see all requests. Existing records created by ADMIN therefore stay visible to ADMIN and disappear from the employee's list.
 - Ownership is checked again when reading a card and when modifying, deleting, or submitting a request.
 - Only managers can approve or reject, and only from Pending Approval. The server checks this even if an action is called outside its visible button.
-- Direct request data access in `LEAVE EMPLOYEE` is indirect. The request pages and workflow codeunit provide the required object permissions and access checks.
+- Direct request data access in `LEAVE EMPLOYEE` is indirect. The checked pages, APIs, report and workflow objects provide scoped object permissions. API workflow handlers and the table transition method use same-extension method-scoped permissions; they still validate enabled role, ownership and transition rules. No direct employee table read grant was added.
 - Normal edits and deletions require Draft status. Status transitions go through the validated table procedure.
 - Any enabled Manager can decide a pending request; Manager Email is currently a notification address, not an assigned-approver authorization rule.
 - Additional permission sets can expand access. An account with SUPER or another extension granting unrestricted table access is not a least-privilege employee. Future APIs and reports must use the same authorization rules.

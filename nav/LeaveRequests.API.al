@@ -67,50 +67,42 @@ page 50106 "Leave Requests API"
     end;
 
     [ServiceEnabled]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Leave Request", 'R', InherentPermissionsScope::Permissions)]
     procedure submit(var ActionContext: WebServiceActionContext)
     var
         Management: Codeunit "Leave Request Management";
     begin
         Management.SubmitForApproval(Rec);
-        ActionContext.SetObjectType(ObjectType::Page);
-        ActionContext.SetObjectId(Page::"Leave Requests API");
-        ActionContext.AddEntityKey(Rec.FieldNo(SystemId), Rec.SystemId);
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
     end;
 
     [ServiceEnabled]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Leave Request", 'R', InherentPermissionsScope::Permissions)]
     procedure approve(comment: Text[250]; var ActionContext: WebServiceActionContext)
     var
         Management: Codeunit "Leave Request Management";
     begin
         Management.Approve(Rec, comment);
-        ActionContext.SetObjectType(ObjectType::Page);
-        ActionContext.SetObjectId(Page::"Leave Requests API");
-        ActionContext.AddEntityKey(Rec.FieldNo(SystemId), Rec.SystemId);
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
     end;
 
     [ServiceEnabled]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Leave Request", 'R', InherentPermissionsScope::Permissions)]
     procedure reject(comment: Text[250]; var ActionContext: WebServiceActionContext)
     var
         Management: Codeunit "Leave Request Management";
     begin
         Management.Reject(Rec, comment);
-        ActionContext.SetObjectType(ObjectType::Page);
-        ActionContext.SetObjectId(Page::"Leave Requests API");
-        ActionContext.AddEntityKey(Rec.FieldNo(SystemId), Rec.SystemId);
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
     end;
 
     [ServiceEnabled]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Leave Request", 'R', InherentPermissionsScope::Permissions)]
     procedure cancel(var ActionContext: WebServiceActionContext)
     var
         Management: Codeunit "Leave Request Management";
     begin
         Management.Cancel(Rec);
-        ActionContext.SetObjectType(ObjectType::Page);
-        ActionContext.SetObjectId(Page::"Leave Requests API");
-        ActionContext.AddEntityKey(Rec.FieldNo(SystemId), Rec.SystemId);
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
     end;
 }

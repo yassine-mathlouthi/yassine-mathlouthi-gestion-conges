@@ -2,7 +2,7 @@
   "id": "bbe0146f-4076-4dcd-a42f-409e54678151",
   "name": "nav",
   "publisher": "Default Publisher",
-  "version": "1.1.0.0",
+  "version": "1.1.0.1",
   "brief": "Leave requests, approvals, audit history and role-aware APIs.",
   "description": "Student ERP extension for employee leave requests and manager decisions.",
   "privacyStatement": "",

@@ -119,6 +119,9 @@ table 50101 "Leave Request"
         TestField(Status, "Leave Request Status"::Draft);
     end;
 
+    // A table procedure is its own permission scope. Elevate only this checked
+    // transition; callers still need an enabled role and access to this request.
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Leave Request", 'RM', InherentPermissionsScope::Permissions)]
     procedure ChangeWorkflowStatus(NewStatus: Enum "Leave Request Status"; DecisionComment: Text[250])
     var
         LeaveAccess: Codeunit "Leave Access";
