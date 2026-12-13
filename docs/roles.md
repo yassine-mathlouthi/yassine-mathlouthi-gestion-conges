@@ -1,16 +1,41 @@
-# Role configuration
+# Roles and request ownership
 
-## Initial setup
+## Setup
 
-1. Publish the extension while signed in as the sandbox administrator.
-2. Search Business Central for **Leave User Setup**.
-3. Add the administrator's exact Business Central login (for example, `ADMIN`).
-4. Select **Manager**, enable the assignment, and leave the page to save.
+In **Leave User Setup**, register the exact Business Central login names:
 
-`LEAVE EMPLOYEE` grants access to the request pages and request data, with read-only access to role assignments. `LEAVE MANAGER` includes employee permissions and adds access to maintain role assignments. These extension permission sets supplement the base Business Central permissions required to sign in.
+| User ID | Role | Enabled |
+| --- | --- | --- |
+| ADMIN | Manager | Yes |
+| EMPLOYEE | Employee | Yes |
 
-## Current limits
+Assign the demo employee the base `D365 BASIC` permission set plus `LEAVE EMPLOYEE`. Keep `SUPER` on the sandbox administrator for environment administration. `LEAVE MANAGER` includes the employee permission set and adds role-maintenance permissions; only grant it to users trusted to manage role assignments.
 
-This change introduces role configuration and permission sets only. Workflow manager checks and employee record isolation are not enabled yet. Do not use the extension with real data or treat the employee permission set as providing record-level isolation. The sandbox administrator currently retains SUPER permissions, so that account cannot demonstrate a least-privilege employee role.
+## Enforcement
 
-The next implementation step will use these assignments to enforce workflow decisions and employee ownership. Separate demo accounts will then be needed for role testing.
+- An enabled role assignment is required to open request pages and perform operations.
+- Employees see requests created by their own Business Central account, identified by the system-managed creator GUID, not the editable employee name or email.
+- Managers see all requests. Existing records created by ADMIN therefore stay visible to ADMIN and disappear from the employee's list.
+- Ownership is checked again when reading a card and when modifying, deleting, or submitting a request.
+- Only managers can approve or reject, and only from Pending Approval. The server checks this even if an action is called outside its visible button.
+- Direct request data access in `LEAVE EMPLOYEE` is indirect. The request pages and workflow codeunit provide the required object permissions and access checks.
+- Normal edits and deletions require Draft status. Status transitions go through the validated table procedure.
+- Any enabled Manager can decide a pending request; Manager Email is currently a notification address, not an assigned-approver authorization rule.
+- Additional permission sets can expand access. An account with SUPER or another extension granting unrestricted table access is not a least-privilege employee. Future APIs and reports must use the same authorization rules.
+
+## Manual acceptance checks after publishing
+
+These checks remain pending unless explicitly recorded below.
+
+1. ADMIN can still see both existing demo requests.
+2. EMPLOYEE starts with an empty list, creates a new draft, and can edit and delete that draft.
+3. EMPLOYEE cannot open an ADMIN-created request using its copied card link.
+4. EMPLOYEE submits a complete draft: it becomes Pending Approval and is read-only.
+5. EMPLOYEE has no Approve or Reject actions.
+6. ADMIN sees the submitted employee request and can approve or reject it.
+7. EMPLOYEE sees the updated status on their own request.
+8. A disabled or missing role assignment prevents opening the request pages.
+9. A missing required field or an end date before the start date prevents submission.
+10. An already decided request cannot be decided a second time or edited as a draft.
+
+Compilation is verified locally. Two-account runtime tests must be completed in the sandbox after publishing this change.

@@ -50,10 +50,10 @@ Power Apps and Power Automate access and local ERP connectivity still need to be
 6. Enter local demo credentials only when VS Code requests them.
 
 ## Current implementation
-The extension includes the request table, status enum, list and card pages, and a submission codeunit. Submission checks required fields and dates before changing a draft to Pending Approval. Submitted requests cannot be edited through the card or deleted through normal table operations. Approve and Reject actions are available for pending requests, with confirmation and a server-side status check. Manager-only authorization is not implemented yet; these actions are currently for administrator-led sandbox testing. It does not send email or enforce per-user access yet. Role setup and assignable Employee/Manager permission sets are available; see [role setup](docs/roles.md). Workflow role enforcement and employee record isolation are the next step. Power Apps, Power Automate, the API and the report remain planned work.
+The extension includes request data, list/card pages, validated submission, and approval/rejection. Enabled role assignments control access. Employees see their own requests; managers see all requests and can decide pending requests. Ownership and workflow checks also run on the server. The employee permission set uses indirect request data permissions. See [roles and acceptance checks](docs/roles.md) for configuration, limits and pending runtime tests. Power Apps, Power Automate, the API and the report remain planned work.
 
 ## Validation
-The initial table, enum and pages compiled and were published successfully. Two demo requests were created through the web client. Submission, approval and rejection were subsequently verified in the web client. Role setup and permission sets compile; sandbox configuration is pending.
+The table and pages compiled and were published. Draft creation, submission, approval and rejection were verified in the sandbox. Manager and employee logins and role assignments were configured. The new ownership and manager checks compile; the two-account runtime acceptance checks still need to be run after publishing.
 
 ## References
 - Microsoft Business Central container setup: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started-container-sandbox
