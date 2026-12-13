@@ -1,0 +1,35 @@
+# AL build output and downloaded dependencies
+*.app
+*.vsix
+**/.alpackages/
+**/.snapshots/
+**/.vscode/
+**/bin/
+**/obj/
+nav/HelloWorld.al
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.cer
+*.pem
+*credentials*.json
+*secrets*.json
+
+# Local tools, caches, logs and assistant workspace files
+.codex/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+work/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
