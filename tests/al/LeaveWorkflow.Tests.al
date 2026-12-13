@@ -6,6 +6,7 @@ codeunit 50140 "Leave Workflow Tests"
 {
     Subtype = Test;
     TestPermissions = Disabled;
+    RequiredTestIsolation = Function;
 
     [Test]
     procedure CompleteDraftBecomesPending()
@@ -47,6 +48,7 @@ codeunit 50140 "Leave Workflow Tests"
     end;
 
     [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
     procedure EmployeeCannotApproveOwnRequest()
     var
         Request: Record "Leave Request";
@@ -55,6 +57,10 @@ codeunit 50140 "Leave Workflow Tests"
         SetRole(false);
         CreateDraft(Request);
         Management.SubmitForApproval(Request);
+        // AssertError rolls back the current transaction. Keep the fixture available
+        // for the persistence checks; the runner's Function isolation still rolls
+        // back this whole test, including this commit, when the test ends.
+        Commit();
         asserterror Management.Approve(Request, 'Not allowed');
         Assert(StrPos(GetLastErrorText(), 'Only an enabled leave manager') > 0, 'Manager check was not applied.');
         Request.Get(Request."Entry No.");
@@ -147,6 +153,7 @@ codeunit 50140 "Leave Workflow Tests"
     end;
 
     [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
     procedure HistoryCannotBeEditedOrDeleted()
     var
         Request: Record "Leave Request";
@@ -158,6 +165,8 @@ codeunit 50140 "Leave Workflow Tests"
         Management.SubmitForApproval(Request);
         Entry.SetRange("Request ID", Request.SystemId);
         Entry.FindFirst();
+        // Both expected errors must operate on the same persisted fixture.
+        Commit();
         Entry.Comment := 'Tampered';
         asserterror Entry.Modify(true);
         Assert(StrPos(GetLastErrorText(), 'cannot be changed') > 0, 'History was editable.');
