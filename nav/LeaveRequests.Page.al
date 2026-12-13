@@ -26,6 +26,19 @@ page 50101 "Leave Requests"
             }
         }
     }
+    actions
+    {
+        area(Reporting)
+        {
+            action(ExportReport)
+            {
+                Caption = 'Leave Requests Report';
+                ApplicationArea = All;
+                RunObject = report "Leave Requests Report";
+                ToolTip = 'Download a filtered printable report or CSV for requests you can access.';
+            }
+        }
+    }
     trigger OnOpenPage()
     var
         LeaveAccess: Codeunit "Leave Access";
