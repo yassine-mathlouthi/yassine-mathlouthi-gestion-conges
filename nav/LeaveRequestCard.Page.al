@@ -1,0 +1,61 @@
+namespace LeaveManagement;
+
+page 50102 "Leave Request Card"
+{
+    Caption = 'Leave Request';
+    PageType = Card;
+    SourceTable = "Leave Request";
+
+    layout
+    {
+        area(Content)
+        {
+            group(General)
+            {
+                Editable = Rec.Status = "Leave Request Status"::Draft;
+                field("Entry No."; Rec."Entry No.") { ApplicationArea = All; }
+                field(Status; Rec.Status) { ApplicationArea = All; }
+                field("Employee Name"; Rec."Employee Name") { ApplicationArea = All; }
+                field("Employee Email"; Rec."Employee Email") { ApplicationArea = All; }
+                field("Start Date"; Rec."Start Date") { ApplicationArea = All; }
+                field("End Date"; Rec."End Date") { ApplicationArea = All; }
+                field(Reason; Rec.Reason) { ApplicationArea = All; MultiLine = true; }
+                field("Manager Email"; Rec."Manager Email") { ApplicationArea = All; }
+                field("Decision Comment"; Rec."Decision Comment")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    MultiLine = true;
+                }
+            }
+        }
+    }
+
+    actions
+    {
+        area(Processing)
+        {
+            action(SubmitForApproval)
+            {
+                Caption = 'Submit for Approval';
+                ApplicationArea = All;
+                Image = SendApprovalRequest;
+                Enabled = Rec.Status = "Leave Request Status"::Draft;
+                ToolTip = 'Check the required fields and mark this request as pending approval.';
+
+                trigger OnAction()
+                var
+                    LeaveRequestManagement: Codeunit "Leave Request Management";
+                begin
+                    CurrPage.SaveRecord();
+                    LeaveRequestManagement.SubmitForApproval(Rec);
+                    CurrPage.Update(false);
+                    Message(SubmittedMsg);
+                end;
+            }
+        }
+    }
+
+    var
+        SubmittedMsg: Label 'The request is now Pending Approval. Notifications will be added when the Power Automate flow is connected.';
+}
