@@ -48,6 +48,27 @@ codeunit 50102 "Leave Access"
         LeaveRequest.FilterGroup(PreviousFilterGroup);
     end;
 
+    procedure FilterEntries(var Entry: Record "Leave Request Entry")
+    var
+        PreviousFilterGroup: Integer;
+    begin
+        RequireEnabledUser();
+        if IsManager() then
+            exit;
+        PreviousFilterGroup := Entry.FilterGroup();
+        Entry.FilterGroup(2);
+        Entry.SetRange("Owner ID", UserSecurityId());
+        Entry.FilterGroup(PreviousFilterGroup);
+    end;
+
+    procedure CheckEntryAccess(Entry: Record "Leave Request Entry")
+    begin
+        RequireEnabledUser();
+        if not IsManager() then
+            if Entry."Owner ID" <> UserSecurityId() then
+                Error(NotOwnerErr);
+    end;
+
     var
         MissingSetupErr: Label 'User %1 must have an enabled entry in Leave User Setup.', Comment = '%1 = Business Central user ID';
         ManagerRequiredErr: Label 'Only an enabled leave manager can approve or reject requests.';
