@@ -1,0 +1,23 @@
+{
+  "id": "13a4eeb4-96be-46dd-8d88-0f0693330f8d",
+  "name": "Leave Management Tests",
+  "publisher": "Yassine Mathlouthi",
+  "version": "1.1.0.0",
+  "platform": "1.0.0.0",
+  "application": "29.0.0.0",
+  "runtime": "18.0",
+  "dependencies": [
+    {
+      "id": "bbe0146f-4076-4dcd-a42f-409e54678151",
+      "name": "nav",
+      "publisher": "Default Publisher",
+      "version": "1.1.0.0"
+    }
+  ],
+  "idRanges": [
+    {
+      "from": 50140,
+      "to": 50149
+    }
+  ]
+}
