@@ -57,12 +57,19 @@ table 50101 "Leave Request"
         field(9; "Decision Comment"; Text[250])
         {
             Caption = 'Decision Comment';
+            Editable = false;
         }
+        field(10; "Submitted At"; DateTime) { Caption = 'Submitted At'; Editable = false; }
+        field(11; "Decided At"; DateTime) { Caption = 'Decided At'; Editable = false; }
+        field(12; "Decided By"; Code[50]) { Caption = 'Decided By'; Editable = false; }
+        field(13; "Cancelled At"; DateTime) { Caption = 'Cancelled At'; Editable = false; }
     }
 
     keys
     {
         key(PK; "Entry No.") { Clustered = true; }
+        key(Owner; SystemCreatedBy, Status) { }
+        key(PendingAge; Status, "Submitted At") { }
     }
 
     trigger OnInsert()
@@ -72,6 +79,11 @@ table 50101 "Leave Request"
         LeaveAccess.RequireEnabledUser();
         TestField(Status, "Leave Request Status"::Draft);
         ValidateDates();
+        "Decision Comment" := '';
+        "Submitted At" := 0DT;
+        "Decided At" := 0DT;
+        "Decided By" := '';
+        "Cancelled At" := 0DT;
     end;
 
     trigger OnModify()
@@ -85,6 +97,11 @@ table 50101 "Leave Request"
         if not IsWorkflowChange then begin
             xRec.TestField(Status, "Leave Request Status"::Draft);
             TestField(Status, xRec.Status);
+            TestField("Decision Comment", xRec."Decision Comment");
+            TestField("Submitted At", xRec."Submitted At");
+            TestField("Decided At", xRec."Decided At");
+            TestField("Decided By", xRec."Decided By");
+            TestField("Cancelled At", xRec."Cancelled At");
         end;
         ValidateDates();
     end;
@@ -102,13 +119,16 @@ table 50101 "Leave Request"
         TestField(Status, "Leave Request Status"::Draft);
     end;
 
-    procedure ChangeWorkflowStatus(NewStatus: Enum "Leave Request Status")
+    procedure ChangeWorkflowStatus(NewStatus: Enum "Leave Request Status"; DecisionComment: Text[250])
     var
         LeaveAccess: Codeunit "Leave Access";
+        LeaveAudit: Codeunit "Leave Audit";
+        PreviousStatus: Enum "Leave Request Status";
     begin
         LockTable();
         Get("Entry No.");
         LeaveAccess.CheckRequestAccess(Rec);
+        PreviousStatus := Status;
         case NewStatus of
             "Leave Request Status"::Pending:
                 begin
@@ -119,19 +139,48 @@ table 50101 "Leave Request"
                     TestField("End Date");
                     TestField(Reason);
                     TestField("Manager Email");
+                    ValidateEmail("Employee Email");
+                    ValidateEmail("Manager Email");
+                    "Submitted At" := CurrentDateTime();
                 end;
             "Leave Request Status"::Approved, "Leave Request Status"::Rejected:
                 begin
                     LeaveAccess.RequireManager();
                     TestField(Status, "Leave Request Status"::Pending);
+                    if (NewStatus = "Leave Request Status"::Rejected) and (DelChr(DecisionComment, '=', ' ') = '') then
+                        Error(RejectionReasonErr);
+                    "Decision Comment" := DecisionComment;
+                    "Decided At" := CurrentDateTime();
+                    "Decided By" := CopyStr(UserId(), 1, MaxStrLen("Decided By"));
+                end;
+            "Leave Request Status"::Cancelled:
+                begin
+                    if not (Status in ["Leave Request Status"::Draft, "Leave Request Status"::Pending]) then
+                        Error(CannotCancelErr);
+                    "Cancelled At" := CurrentDateTime();
                 end;
             else
                 Error(InvalidTransitionErr);
         end;
+        ValidateDates();
         Status := NewStatus;
         WorkflowChange := true;
         Modify(true);
         WorkflowChange := false;
+        LeaveAudit.RecordTransition(Rec, PreviousStatus);
+    end;
+
+    procedure CalendarDays(): Integer
+    begin
+        if ("Start Date" = 0D) or ("End Date" = 0D) then
+            exit(0);
+        exit("End Date" - "Start Date" + 1);
+    end;
+
+    local procedure ValidateEmail(Email: Text)
+    begin
+        if (StrPos(Email, '@') < 2) or (StrPos(Email, ' ') > 0) or Email.EndsWith('@') then
+            Error(InvalidEmailErr);
     end;
 
     local procedure ValidateDates()
@@ -143,6 +192,9 @@ table 50101 "Leave Request"
 
     var
         WorkflowChange: Boolean;
+        InvalidEmailErr: Label 'Enter an email address with a user name and domain, without spaces.';
+        RejectionReasonErr: Label 'Enter a reason for rejecting the request.';
+        CannotCancelErr: Label 'Only a draft or pending request can be cancelled.';
         RenameErr: Label 'A leave request entry number cannot be changed.';
         InvalidTransitionErr: Label 'This workflow status change is not supported.';
         InvalidDatesErr: Label 'End date must be on or after start date.';

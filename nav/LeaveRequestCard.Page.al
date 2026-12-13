@@ -22,12 +22,16 @@ page 50102 "Leave Request Card"
                 field("End Date"; Rec."End Date") { ApplicationArea = All; }
                 field(Reason; Rec.Reason) { ApplicationArea = All; MultiLine = true; }
                 field("Manager Email"; Rec."Manager Email") { ApplicationArea = All; }
-                field("Decision Comment"; Rec."Decision Comment")
-                {
-                    ApplicationArea = All;
-                    Editable = false;
-                    MultiLine = true;
-                }
+            }
+            group(Tracking)
+            {
+                Editable = false;
+                field(CalendarDays; Rec.CalendarDays()) { ApplicationArea = All; Caption = 'Calendar Days'; }
+                field("Submitted At"; Rec."Submitted At") { ApplicationArea = All; }
+                field("Decided At"; Rec."Decided At") { ApplicationArea = All; }
+                field("Decided By"; Rec."Decided By") { ApplicationArea = All; }
+                field("Cancelled At"; Rec."Cancelled At") { ApplicationArea = All; }
+                field("Decision Comment"; Rec."Decision Comment") { ApplicationArea = All; MultiLine = true; }
             }
         }
     }
@@ -47,10 +51,12 @@ page 50102 "Leave Request Card"
                 trigger OnAction()
                 var
                     LeaveRequestManagement: Codeunit "Leave Request Management";
+                    DecisionDialog: Page "Leave Decision";
                 begin
-                    if not Confirm('Approve this leave request?', false) then
+                    Clear(DecisionDialog);
+                    if DecisionDialog.RunModal() <> Action::OK then
                         exit;
-                    LeaveRequestManagement.Approve(Rec);
+                    LeaveRequestManagement.Approve(Rec, DecisionDialog.GetComment());
                     CurrPage.Update(false);
                 end;
             }
@@ -65,12 +71,39 @@ page 50102 "Leave Request Card"
                 trigger OnAction()
                 var
                     LeaveRequestManagement: Codeunit "Leave Request Management";
+                    DecisionDialog: Page "Leave Decision";
                 begin
-                    if not Confirm('Reject this leave request?', false) then
+                    Clear(DecisionDialog);
+                    if DecisionDialog.RunModal() <> Action::OK then
                         exit;
-                    LeaveRequestManagement.Reject(Rec);
+                    LeaveRequestManagement.Reject(Rec, DecisionDialog.GetComment());
                     CurrPage.Update(false);
                 end;
+            }
+            action(CancelRequest)
+            {
+                Caption = 'Cancel Request';
+                ApplicationArea = All;
+                Enabled = (Rec.Status = "Leave Request Status"::Draft) or (Rec.Status = "Leave Request Status"::Pending);
+                ToolTip = 'Cancel your draft or pending request. Managers can cancel any draft or pending request.';
+                trigger OnAction()
+                var
+                    Management: Codeunit "Leave Request Management";
+                begin
+                    CurrPage.SaveRecord();
+                    if not Confirm('Cancel this leave request?', false) then
+                        exit;
+                    Management.Cancel(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(ViewHistory)
+            {
+                Caption = 'History';
+                ApplicationArea = All;
+                RunObject = page "Leave Request History";
+                RunPageLink = "Request ID" = field(SystemId);
+                ToolTip = 'View the recorded workflow transitions for this request.';
             }
             action(SubmitForApproval)
             {
