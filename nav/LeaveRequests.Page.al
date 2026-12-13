@@ -9,6 +9,7 @@ page 50101 "Leave Requests"
     ApplicationArea = All;
     CardPageId = "Leave Request Card";
     Editable = false;
+    Permissions = tabledata "Leave Request" = RIMD;
 
     layout
     {
@@ -25,4 +26,18 @@ page 50101 "Leave Requests"
             }
         }
     }
+    trigger OnOpenPage()
+    var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        LeaveAccess.FilterRequests(Rec);
+    end;
+
+    trigger OnAfterGetRecord()
+    var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        if Rec."Entry No." <> 0 then
+            LeaveAccess.CheckRequestAccess(Rec);
+    end;
 }

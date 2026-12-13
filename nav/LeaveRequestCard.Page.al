@@ -5,6 +5,7 @@ page 50102 "Leave Request Card"
     Caption = 'Leave Request';
     PageType = Card;
     SourceTable = "Leave Request";
+    Permissions = tabledata "Leave Request" = RIMD;
 
     layout
     {
@@ -37,6 +38,7 @@ page 50102 "Leave Request Card"
         {
             action(ApproveRequest)
             {
+                Visible = CurrentUserIsManager;
                 Caption = 'Approve';
                 ApplicationArea = All;
                 Enabled = Rec.Status = "Leave Request Status"::Pending;
@@ -54,6 +56,7 @@ page 50102 "Leave Request Card"
             }
             action(RejectRequest)
             {
+                Visible = CurrentUserIsManager;
                 Caption = 'Reject';
                 ApplicationArea = All;
                 Enabled = Rec.Status = "Leave Request Status"::Pending;
@@ -90,6 +93,23 @@ page 50102 "Leave Request Card"
         }
     }
 
+    trigger OnOpenPage()
     var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        LeaveAccess.FilterRequests(Rec);
+        CurrentUserIsManager := LeaveAccess.IsManager();
+    end;
+
+    trigger OnAfterGetRecord()
+    var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        if Rec."Entry No." <> 0 then
+            LeaveAccess.CheckRequestAccess(Rec);
+    end;
+
+    var
+        CurrentUserIsManager: Boolean;
         SubmittedMsg: Label 'The request is now Pending Approval. Notifications will be added when the Power Automate flow is connected.';
 }

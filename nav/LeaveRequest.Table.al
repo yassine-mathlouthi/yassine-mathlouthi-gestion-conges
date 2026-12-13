@@ -65,9 +65,73 @@ table 50101 "Leave Request"
         key(PK; "Entry No.") { Clustered = true; }
     }
 
-    trigger OnDelete()
+    trigger OnInsert()
+    var
+        LeaveAccess: Codeunit "Leave Access";
     begin
+        LeaveAccess.RequireEnabledUser();
         TestField(Status, "Leave Request Status"::Draft);
+        ValidateDates();
+    end;
+
+    trigger OnModify()
+    var
+        LeaveAccess: Codeunit "Leave Access";
+        IsWorkflowChange: Boolean;
+    begin
+        IsWorkflowChange := WorkflowChange;
+        WorkflowChange := false;
+        LeaveAccess.CheckRequestAccess(Rec);
+        if not IsWorkflowChange then begin
+            xRec.TestField(Status, "Leave Request Status"::Draft);
+            TestField(Status, xRec.Status);
+        end;
+        ValidateDates();
+    end;
+
+    trigger OnRename()
+    begin
+        Error(RenameErr);
+    end;
+
+    trigger OnDelete()
+    var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        LeaveAccess.CheckRequestAccess(Rec);
+        TestField(Status, "Leave Request Status"::Draft);
+    end;
+
+    procedure ChangeWorkflowStatus(NewStatus: Enum "Leave Request Status")
+    var
+        LeaveAccess: Codeunit "Leave Access";
+    begin
+        LockTable();
+        Get("Entry No.");
+        LeaveAccess.CheckRequestAccess(Rec);
+        case NewStatus of
+            "Leave Request Status"::Pending:
+                begin
+                    TestField(Status, "Leave Request Status"::Draft);
+                    TestField("Employee Name");
+                    TestField("Employee Email");
+                    TestField("Start Date");
+                    TestField("End Date");
+                    TestField(Reason);
+                    TestField("Manager Email");
+                end;
+            "Leave Request Status"::Approved, "Leave Request Status"::Rejected:
+                begin
+                    LeaveAccess.RequireManager();
+                    TestField(Status, "Leave Request Status"::Pending);
+                end;
+            else
+                Error(InvalidTransitionErr);
+        end;
+        Status := NewStatus;
+        WorkflowChange := true;
+        Modify(true);
+        WorkflowChange := false;
     end;
 
     local procedure ValidateDates()
@@ -78,5 +142,8 @@ table 50101 "Leave Request"
     end;
 
     var
+        WorkflowChange: Boolean;
+        RenameErr: Label 'A leave request entry number cannot be changed.';
+        InvalidTransitionErr: Label 'This workflow status change is not supported.';
         InvalidDatesErr: Label 'End date must be on or after start date.';
 }
