@@ -10,7 +10,7 @@ Individual ERP project by **Yassine Mathlouthi**. Employees submit leave request
 | Cancellation, decision comments, timestamps, workflow history | Implemented and compiled; latest runtime verification pending |
 | Request, event and current-identity APIs | Implemented and compiled; live API checks pending |
 | Filtered printable HTML / CSV report | Implemented and compiled; runtime download check pending |
-| AL workflow test app | 12 tests implemented and compiled; sandbox execution pending |
+| AL workflow test app | All 12 isolated tests passed in the sandbox after the harness correction |
 | PowerShell build, publish and API acceptance scripts | Implemented; build verified, deployment/API execution pending |
 | Power Apps | Maker access verified; blank Studio app started, no completed saved app export yet |
 | Custom connector | OpenAPI definition prepared; gateway/connection/import validation pending |
@@ -78,7 +78,7 @@ Generated `.app` packages, downloaded symbols, local editor settings, credential
 
 ## Validation
 
-The extension and separate test application compile with AL 18.1 against Business Central 29.2 symbols. Earlier screenshots verify draft creation, submission, approval/rejection, and employee list isolation. The latest lifecycle/API/report changes need runtime verification after publishing. Do not mark acceptance cases passed until that evidence exists.
+The extension and separate test application compile with AL 18.1 against Business Central 29.2 symbols. Earlier screenshots verify draft creation, submission, approval/rejection, and employee list isolation. The latest isolated AL workflow suite passed all 12 functions. HTTP API, report-download and cloud runtime checks remain pending. Do not mark acceptance cases passed until that evidence exists.
 
 ## References
 

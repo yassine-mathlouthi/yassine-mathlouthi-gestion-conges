@@ -4,7 +4,7 @@
 
 Verified so far: extension compilation; draft creation; submission; approval and rejection; separate employee login; employee isolation after role checks. The current extension and separate AL test app compile with no warnings. New lifecycle, API, report and cloud acceptance cases below have not yet been executed.
 
-Run the local scripts in [installation](installation.md) first. Do not record a runtime pass from compilation alone.
+The corrected isolated AL test runner passed all 12 functions after both apps were published. This is runtime evidence for the AL workflow suite; the two-account HTTP API, report-download and cloud cases remain pending. Run the remaining procedures in [installation](installation.md).
 
 | ID | Actor | Scenario | Expected result | Latest status |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Run the local scripts in [installation](installation.md) first. Do not record a 
 
 Both the main extension and the test app published successfully. The first run exposed an expected-error fixture rollback in `EmployeeCannotApproveOwnRequest`. The runner also counted the codeunit aggregate callback as a second test and displayed a stale expected-error message.
 
-The corrected tests use AutoCommit only where a fixture must survive AssertError, while requiring Function isolation so the whole test is still rolled back at completion. The runner counts actual test functions, clears expected errors and refuses a success result unless all 12 functions executed. The revised extension/test packages compile. A sandbox rerun is still required; no passing result is claimed yet.
+The corrected tests use AutoCommit only where a fixture must survive AssertError, while requiring Function isolation so the whole test is still rolled back at completion. The runner counts actual test functions, clears expected errors and refuses a success result unless all 12 functions executed. The revised extension/test packages compile. The subsequent sandbox rerun completed without failures. The runner also checked that all 12 test functions executed.
 ## Recording results
 
 Capture the request reference, actor, expected result, actual result, date and a screenshot or test log. Redact passwords, web-service keys and account identifiers from evidence. Do not commit generated logs containing private environment details. Add selected redacted evidence to docs only after review.
