@@ -2,7 +2,7 @@
 
 ## Status
 
-This folder contains implementation specifications, not exported or deployed flows. There is no claim that email, approvals or reminders are active. The tenant's real connector references, gateway, connections, mailbox and event ledger must be configured in Power Automate before export.
+Supplied exports for approval, notification and reminder flows are archived in [`exports/`](exports/README.md). Their definitions have been inspected, but importing or archiving a package does not establish successful live execution. Reconnect the required connectors and verify each flow in the target environment. The specifications below describe the intended workflow; they may contain requirements not yet implemented in the exported versions.
 
 ## Shared configuration
 
