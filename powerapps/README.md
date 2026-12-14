@@ -2,7 +2,9 @@
 
 ## Status
 
-The school/work account can open Power Apps Studio. A blank phone app was started and its first screen renamed `scrHome`; it has not been saved as a completed functional app, connected, published or exported. This folder contains the build specification, Power Fx reference and custom connector definition, not a fabricated `.msapp` export.
+The LeaveManagement custom connector and employee connection have been tested in Power Apps. A saved canvas app displayed one real leave request using `$top: 1`; larger requests encountered timeouts. The four-screen application remains incomplete.
+
+The supplied import package is archived at [`exports/leave-management-app.zip`](exports/leave-management-app.zip). Inspection of its embedded `.msapp` found only a blank `Screen1` with header, main and footer containers. This package does not capture the working request gallery. Export the latest saved application again before using the package as a functional deliverable. See [export notes](exports/README.md).
 
 ## Prerequisites
 
