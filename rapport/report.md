@@ -32,7 +32,7 @@ The filtered Report object downloads either printable HTML or CSV. It includes r
 
 ## 6. Testing and results
 
-The extension and separate test application compile successfully. Earlier web-client checks verified draft creation, submission, manager approval/rejection and employee isolation. Twelve AL tests cover workflow validations and state protection. A two-account API script covers CRUD, ownership, forbidden decisions, cancellation and audit events. Those test suites have been compiled/prepared but their runtime execution on this latest version remains pending. The acceptance matrix records pending cases explicitly.
+The extension and separate test application compile successfully. Earlier web-client checks verified draft creation, submission, manager approval/rejection and employee isolation. Twelve AL tests cover workflow validations and state protection. A two-account API script covers CRUD, ownership, forbidden decisions, cancellation and audit events. The isolated AL suite passed all 12 tests, and the two-account API suite passed all 24 checks on 2026-12-14. Report-download and cloud runtime verification remain pending. The acceptance matrix records pending cases explicitly.
 
 ## 7. Project management
 
