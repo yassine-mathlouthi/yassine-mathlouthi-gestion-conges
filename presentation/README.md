@@ -1,5 +1,7 @@
 # Defense outline and demo
 
+The supplied slide deck is available as [leave-management-presentation.pptx](leave-management-presentation.pptx).
+
 ## Suggested slides
 
 1. Problem, scope and two actors.
